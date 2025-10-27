@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+    {% if tasks %}
+        <div class="plans-list">
+            {% for task in tasks %}
+                <div class="plan-card {% if task.completed %}completed{% endif %}">
+                    <h3 class="plan-title {% if task.completed %}completed{% endif %}">
+                        {{ task.title }}
+                    </h3>
+                    
+                    {% if task.description %}
+                        <p class="plan-description">{{ task.description }}</p>
+                    {% endif %}
+                    
+                    <div class="plan-meta">
+                        <div>
+                            <span class="plan-assigned">👤 {{ task.assigned_to }}</span>
+                            <div class="plan-date">📅 {{ task.created_at.strftime('%d.%m.%Y') }}</div>
+                        </div>
+                        
+                        <div class="plan-actions">
+                            {% if not task.completed %}
+                                <a href="{{ url_for('complete_task', task_id=task.id) }}" class="btn btn-success btn-sm">
+                                    ✅ Выполнено
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('uncomplete_task', task_id=task.id) }}" class="btn btn-outline btn-sm">
+                                    ↩️ Вернуть
+                                </a>
+                            {% endif %}
+                            <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-danger btn-sm" 
+                               onclick="return confirm('Удалить этот план?')">
+                                🗑️ Удалить
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Планов пока нет</h3>
+            <p>Начните добавлять планы для вашей семьи!</p>
+            <a href="{{ url_for('add_task') }}" class="btn btn-primary" style="margin-top: 1rem;">
+                + Добавить первый план
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}
